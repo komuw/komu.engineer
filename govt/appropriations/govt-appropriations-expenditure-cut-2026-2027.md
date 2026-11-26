@@ -1,5 +1,7 @@
 ### Background
-In this blogpost I'm going to propose specific ways in which Kenya can reduce government expenditure. This is the FY **2026/2027** edition; the previous edition (`govt/appropriations/govt-appropriations-expenditure-cut-2025-2026.md`) targeted the 2025/2026 appropriations.
+In this blogpost I'm going to propose specific ways in which Kenya can reduce government expenditure. This is the FY **2026/2027** edition; the previous edition (`govt/appropriations/govt-appropriations-expenditure-cut-2025-2026.md`) targeted the 2025/2026 appropriations.       
+
+The high court (in november 2026) nullified some departments for having been created unconstitutionally ; https://www.facebook.com/NTVKenya/posts/struck-down-high-court-quashes-rutos-new-state-departments/1773931831052690/       
 
 A few caveats;
 1. This presumes that we do need to reduce government expenditure. If you think we shouldn't, this is probably not the blogpost for you.

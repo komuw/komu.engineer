@@ -16,6 +16,7 @@ In this article I'll always chose either option (a) or (b); I never choose optio
 
 ### Suspicious government departments/offices/programmes:       
 These are the ones that I think we can look at if we want to reduce expenditure.         
+The high court (in november 2026) nullified some departments for having been created unconstitutionally ; https://www.facebook.com/NTVKenya/posts/struck-down-high-court-quashes-rutos-new-state-departments/1773931831052690/        
 1. Office of the President  
    1. Government Printing Services  KES 944,596,015  
       Abolish the goverment printer(goverment press aka GP); https://www.governmentpress.go.ke/background and replace it with a "Kenya Gazette website".  
