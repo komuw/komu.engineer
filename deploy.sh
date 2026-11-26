@@ -49,7 +49,7 @@ run_tests(){
         #
         echo -n ""
     else
-        printf "\n\t You are in the wrong directory $PWD \n"
+        printf "\n\t You are in the wrong directory %s \n" "$PWD"
         exit 1
     fi
 
@@ -63,7 +63,7 @@ run_tests(){
     staticcheck -tests ./... && \
     export CGO_ENABLED=0
 
-    if [[ `git status --porcelain` ]]; then
+    if [[ $(git status --porcelain) ]]; then
       # Changes
       printf "\n\t you have uncommited git changes\n"
       exit 1
@@ -125,11 +125,10 @@ run_rsync() {
         #
         echo -n ""
     else
-        printf "\n\t You are in the wrong directory $PWD \n"
+        printf "\n\t You are in the wrong directory %s \n" "$PWD"
         exit 1
     fi
 
-    NOW=$(date +%dd-%mm-%Yy-%Hh-%Mmin-%Ssec);
     ssh root@"${IP}" \
 'mkdir -p /root/serve/komu_engineer_website;'
 
@@ -158,23 +157,41 @@ install_software(){
     fi
 
     ssh root@"${IP}" \
-'set -x;
+'set -eu;
 cd /root/serve/komu_engineer_website/;
 pwd;ls -lsha;
 
-cp /root/serve/komu_engineer_website/komu_engineer_website.service /etc/systemd/system/komu_engineer_website.service
-chmod 0777 /etc/systemd/system/komu_engineer_website.service
+install -o root -g root -m 0644 \
+  /root/serve/komu_engineer_website/komu_engineer_website.service \
+  /etc/systemd/system/komu_engineer_website.service
+install -o root -g root -m 0644 \
+  /root/serve/komu_engineer_website/rsyslog.logrotate \
+  /etc/logrotate.d/rsyslog
+install -D -o root -g root -m 0644 \
+  /root/serve/komu_engineer_website/logrotate-hourly.conf \
+  /etc/systemd/system/logrotate.timer.d/override.conf
+
+# Keep service configuration in /etc. Files in /tmp are automatically deleted after
+# ten days on Ubuntu, which makes a later service restart fail.
+ENV_FILE=/etc/komu_engineer_website.env
+OLD_SECRET=""
+if [ -f "$ENV_FILE" ]; then
+    OLD_SECRET=$(grep "^KOMU_ENGINEER_WEBSITE_SECRET_KEY=" "$ENV_FILE" 2>/dev/null | tail -n1 | cut -d= -f2-)
+fi
+if [ -z "$OLD_SECRET" ]; then
+    OLD_SECRET=$(uuidgen)
+fi
+install -o root -g root -m 0600 \
+  /root/serve/komu_engineer_website/komu_engineer_website_envs.txt \
+  "$ENV_FILE"
+printf "KOMU_ENGINEER_WEBSITE_SECRET_KEY=%s\n" "$OLD_SECRET" >> "$ENV_FILE"
+
 systemctl daemon-reload
 systemctl enable komu_engineer_website.service
-systemctl list-unit-files | grep enabled | grep -i komu_engineer_website
-
-cp /root/serve/komu_engineer_website/komu_engineer_website_envs.txt /tmp/komu_engineer_website_envs.txt
-echo KOMU_ENGINEER_WEBSITE_SECRET_KEY=$(uuidgen) >> /tmp/komu_engineer_website_envs.txt
-cat /tmp/komu_engineer_website_envs.txt
-# NB: when the /tmp directory is cleaned up. systemd will be unable to re-start due to missing /tmp/komu_engineer_website_envs.txt
-
-systemctl restart komu_engineer_website
-journalctl -xe -n20 --no-pager -u komu_engineer_website'
+systemctl restart logrotate.timer
+systemctl reset-failed komu_engineer_website.service || true
+systemctl restart komu_engineer_website.service
+journalctl -n20 --no-pager -u komu_engineer_website.service'
 }
 
 # Note you need to enable ipv6 via:
